@@ -139,6 +139,45 @@ doc_update_color_text(block_id=..., content="[red bold bg:yellow]27 亿[/red bol
 - [ ] 黄底高亮**没**写在 markdown 里？（需要的话先写纯文本，事后用 `doc_update_color_text` 加 `[bg:yellow]X[/bg:yellow]`）
 - [ ] 写完用 `doc_read` 看一下，正文里有 `| 4 月 | 27 亿 |` 这种字面字符串就是表格炸了
 
+### 飞书 MCP 白板（board_ops）画分层架构图踩过的坑
+
+用 `board_ops` 在飞书文档里画分层架构图/流程图,有两个大坑,踩过一次就别再踩:
+
+#### 坑 1:mermaid 自动布局会打乱分层顺序,不能用于严格分层图
+
+`board_ops import_diagram` 或在 markdown 里写 ` ```mermaid ` 会转成白板节点,但**自动布局引擎不保证保留 subgraph 的声明顺序**——五层 `flowchart TB` 声明的 L1→L5,渲染出来可能变成 L5 在最上面、L3 在最下面,并且大量用曲线连接、互相交叉。这与"分层清晰、直线不交叉"的要求直接冲突。
+
+✅ 正确做法:分层要求严格(architecture/流程图有明确层级)时,**不要用 mermaid**,改用 `board_ops create_nodes` 手工指定每个节点的 `x`/`y` 坐标,连线用 `shape: "straight"` 强制直线。放弃自动布局的省事,换取布局可控。
+
+#### 坑 2:`fill_color_type` 必须是 `1`,否则自定义颜色被静默重写成默认蓝
+
+这是最隐蔽的坑,**返回永远 success,不报错,但颜色全变了**:
+
+- ❌ `style: {fill_color: "#ffb266", fill_color_type: 0}` → 写入成功,但读回来 `fill_color` 变成了 `"#2271e0"`(飞书默认蓝),你设的橙/绿/红/灰全部被吞
+- ✅ `style: {fill_color: "#ffb266", fill_color_type: 1}` → 颜色原样保留
+
+`fill_color_type: 0` 语义上是"跟随主题色/无效自定义",`1` 才是"使用自定义 hex"。**所有 `composite_shape` 节点的 fill_color、以及 connector 的 border_color,都要显式加 `_color_type: 1`**,否则整张图会变成清一色蓝块。
+
+排查方法:改完颜色后**必须** `get_nodes` 读回来看 `fill_color` 字段是否还是你设的值,不能只看 `create_nodes` 的 `success` 返回——它对颜色被吞这件事完全不报错。
+
+#### 白板没有"清空/更新节点"接口,画错了只能换新白板
+
+`board_ops` 只有 `create_nodes`(新增),没有 update/delete 节点的动作。一旦白板里混进了自动布局的 mermaid 节点或错误颜色的节点,**新建节点只会叠加在旧节点之上**,不会替换。
+
+✅ 正确做法:画错了不要在同一个 `whiteboard_id` 上"打补丁",直接：
+1. 用 `doc_append` 追加一段占位 ` ```mermaid ` 内容,拿到一个全新的 `board` block 和 whiteboard_id
+2. 在这个干净的白板上用 `create_nodes` 一次性正确画完
+3. `doc_delete_blocks_by_ids` 删掉旧的错误白板 block 引用
+
+#### 图形/文本字段枚举值踩坑
+
+`create_nodes` 对枚举字段校验很严,传错值直接 `field validation failed`(不会静默降级):
+
+- 顶层 `type` 没有 `"text"`,普通文字节点要用 `"text_shape"`
+- `composite_shape.type` 没有 `"rectangle"`,矩形要用 `"rect"`;圆角矩形是 `"round_rect"`
+
+不确定枚举值时,先拿一两个节点试写再 `get_nodes` 读回确认,别按直觉猜英文单词。
+
 ---
 
 ### 画图工具 · drawio MCP
