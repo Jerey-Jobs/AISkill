@@ -1,0 +1,4 @@
+source: https://github.com/MiniMax-AI/skills
+path: skills/pptx-generator
+installed_at: 2026-06-14T08:38:19Z
+update_cmd: cd /tmp && rm -rf _mm && git clone --depth 1 https://github.com/MiniMax-AI/skills.git _mm && rsync -a --delete _mm/skills/pptx-generator/ "/Users/xiamin/Code/AISkill/skills/pptx-generator/"
