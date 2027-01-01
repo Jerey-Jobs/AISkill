@@ -21,7 +21,6 @@ ln -s /Users/xiamin/Code/AISkill/skills ~/.claude/skills
 
 ```
 skills/
-├── SKILL.md                # 根 skill（工作大助手），路由到各子 skill
 ├── code-guide/SKILL.md     # 通用代码行为准则（必须全局生效，见上方准则）
 ├── codeSkill/SKILL.md      # 代码解释/优化（Rust、Dart/Flutter 偏性能）
 ├── ReviewSkill/SKILL.md    # 代码 review
@@ -33,7 +32,7 @@ skills/
 ## 工作流
 
 - **改 skill** = 直接编辑对应的 `SKILL.md`
-- **加新 skill** = 新建 `skills/<NewSkill>/SKILL.md`，frontmatter 填好，并在根 `skills/SKILL.md` 里加一条路由
+- **加新 skill** = 新建 `skills/<NewSkill>/SKILL.md`，frontmatter 填好即可；路由靠各 skill 自带的 `description` / TRIGGER 关键词，不设统一的路由文件
 - **发布** = `git push origin main`（SSH 已配好，无需额外凭证）
 
 ## 语言约定
