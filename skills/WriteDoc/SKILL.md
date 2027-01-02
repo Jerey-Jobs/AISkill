@@ -18,6 +18,49 @@ inclusion: always
 - 能用流程图的地方,可以优先选择图来表示,画图不希望连接线交叉,分层级绘制,结构清晰明了。不要有太多曲线,尽量使用直线。
 - 画图的时候,分层设计明确。但最多不要超过 5 层(架构全景图可放宽到 7-9 层,但每层内再分组)。
 
+### 规划 / 技术方向类文档（标杆风格）
+
+> 以用户认可的「三年技术方向规划」类文档为标杆（内部文档，不记录具体链接/标题）。写同类文档直接按下面的结构、排版与配色执行。
+
+- **整体骨架**：`为什么是这些方向（被打破的第一性原理）→ N 个方向一览 → 目标架构 → 三年节奏 → 开放问题`。不要把结构改成纯文字堆叠。
+- **顶部总结**：callout 浅蓝底，结构固定为
+  - `一句话判断：……`（蓝字加粗，第一段）
+  - 一句红线/判断（红字加粗，独立一段）
+  - `N 个方向：`（加粗）+ 编号列表（方向名加粗，英文名可放括号里）
+  - `其余投入，都是这些方向的支撑或门槛。`
+- **第一性原理章**：说清 A) 事物的本质是什么 → B) 今天默认形态是哪些历史约束下的妥协（列成表：被打破的默认前提 / 历史成因 / 为什么现在失效 / 对应的新方向）→ C) 哪些约束在窗口期松动 → D) 因此长出新方向。再补 callout 说明「为什么拆成 N 个方向」「这不是 AI 功能/不是系统入口」的边界。
+- **方向一览表（主表，核心排版）**
+  - **5 列宽表**：`方向 | 背景与要解决的问题 | 小米现状 | 行业情况 | 关键工作`；**不要单独开第 6 列“验收指标”**，把它放进 `关键工作` 单元格里分两节
+  - 用 `lark-table` 富单元格，列宽参考 `190,520,280,220,420`（总宽约 1600px；不要用 800px 窄表把内容挤成分号短语）
+  - 方向列：`**方向中文名**` 换行 `（English Name）`
+  - 背景单元格：加粗标签 + 冒号独占一行 + 换行；顺序固定 `**背景：**`（列点）→ `**问题：**`（另起段）→ `**三年目标**：`（一段话）
+  - 关键工作单元格：`**关键工作**`（列点）→ 空行 → `**验收指标**`（列点）
+  - 其他列（小米现状 / 行业情况）：用 `-` 列表，每行一个事实点，不要分号串句
+  - 例（通用占位，不是真实业务内容）：
+    ```markdown
+    **背景：**
+
+    - 现状问题一，描述现象。
+    - 现状问题二，描述代价。
+
+    **问题：**
+
+    一句话概括要解决的核心矛盾。
+
+    **三年目标**：一句话目标……
+    ```
+  - **关键：单元格里要写“故事”（背景→问题→目标→关键工作→验收指标），不是把要点用分号压成一行**
+- **目标架构章**：浅蓝 callout 摘要（分层 1–4 点）→ 架构图 → 衔接表（衔接点 / 做法）→ 蓝字「衔接核心」callout → 边界分工表（角色 / 负责 / 不负责）→ 浅红「本方向明确不做」callout。
+- **三年节奏表**：4 列 `阶段 | 方向 1 | 方向 2 | 共同底座与里程碑`，列宽参考 `153,238,228,205`；阶段固定 `2027 定标准、做样板 → 2028 规模化、补治理 → 2029 系统化`；阶段名加粗。
+- **开放问题**：编号列表；每条 `**主题**：问题？`，把最关键的未决风险用红字加粗。
+- **案例 callout**：浅黄底，先给一句场景故事，关键系统名用蓝字加粗，反转/撤销等关键动作红字加粗。
+- **格式硬要求**：
+  - 必须分段/分点/短句，禁止大段纯文本
+  - 重点（核心命题/结论）用 `<text color="blue">**…**</text>` 蓝字加粗；问题/风险/禁止用 `<text color="red">**…**</text>` 红字加粗；强调用 `**…**`
+  - callout 必须显式写 `background-color`：结论/原理/架构=浅蓝，说明=浅绿，案例=浅黄，问题/不做=浅红
+  - 表格必须用 `lark-table` 富单元格（见下方飞书 MCP 章节）
+- **写完自检**：`doc_read` 检查有没有字面标签/`|` 字符串；`doc_list_blocks` 检查 callout 底色、table 列宽、单元格内是否解析出 bold/ordered/bullet 子块。
+
 ### 阅读审查文档
 - 在用户让你阅读审查文档的时候,需要找到辩驳点
 
@@ -121,19 +164,93 @@ markdown 表格单元格里写 `**bold**` / `<text color="...">` / `<callout>` �
 doc_update_color_text(block_id=..., content="[red bold bg:yellow]27 亿[/red bold bg:yellow]")
 ```
 
-返回 `text_element_style.background_color = 3` 即黄色。其他常用：red=1 / yellow=3 / green=4 / blue=6。
+返回 `text_element_style.background_color = 3` 即黄色。文本前景色常用：red=1 / orange=2 / yellow=3 / green=4 / blue=5 / purple=6 / gray=7。
 
-### 飞书 MCP 不支持 heading 颜色属性
+### 飞书 MCP 富文本排版：callout 颜色 / lark-table 列宽 / 行内强调
 
-❌ `## 结论 {color="blue"}` → `doc_write` 直接 `Request failed with status code 400`。
+实测（`@mi/feishu-mcp-pro`）：
 
-文档说 heading attribute `{color="..." align="..."}` 支持，实测**不可用**。避免使用，结构靠 H2/H3 层级 + callout 区分。
+#### 1. callout 必须显式写 `background-color`
+
+不写时 block 里没有 `background_color` 字段，飞书会用默认底色，容易出现“高亮块颜色不对”。正确写法：
+
+```markdown
+<callout emoji="💡" background-color="light-blue">
+内容
+</callout>
+```
+
+合法取值：`light-red / red / light-blue / blue / light-green / green / light-yellow / yellow / light-orange / orange / light-purple / purple / pale-gray / light-gray / dark-gray`。
+
+常用语义：💡 `light-blue`（结论/原理/架构）、⚠️ `light-yellow`（提醒/案例）、❌ `light-red`（问题/禁止/边界）、✅ `light-green`（成功/说明）。callout 内只能放文本、标题、列表、引用，不能放表格、代码块、图片。
+
+#### 2. 行内强调：`<text color="blue">**关键词**</text>`
+
+- 蓝字加粗：`<text color="blue">**核心命题**</text>` → 解析后 bold=true、text_color=5
+- 红字加粗：`<text color="red">**要解决的问题**</text>` → text_color=1
+- 普通加粗：`**强调**`
+- `<text>` 只支持 `color`（前景色）；背景色仍需事后 `doc_update_color_text`
+- 不要把 `<text>` / `**` 写进标准 Markdown 表格单元格，会破坏表格解析
+
+#### 3. 控制表格列宽 / 单元格换行：用 `lark-table`
+
+标准 Markdown 表格（`| --- |`）不能指定列宽，单元格里也不能放富文本；`<br/>` 在表格单元格里会**原样显示**。需要列宽或多段落单元格时改用飞书扩展：
+
+```html
+<lark-table header-row="true" column-widths="120,155,130,140,150,110">
+<lark-tr>
+<lark-td>
+
+第一段
+
+第二段
+
+</lark-td>
+<lark-td>
+
+普通单元格
+
+</lark-td>
+</lark-tr>
+</lark-table>
+```
+
+要点：
+- `column-widths`：像素整数，每列 ≥50；可用 `*` 让该列自适应；个数必须等于列数；常规表 760–820px，**主表可像原规划那样做宽表（5 列约 1600px）**
+- 单元格内容前后必须有空行；单元格内用**空行分段**即可真正换行，不用 `<br/>`
+- **单元格支持完整富内容**：`**加粗**`、有序/无序列表（`-`）、多段落、行内标签；实测 block 会生成 bold text / ordered / bullet 子块。可以写“背景 → 问题 → 三年目标 → 关键工作 → 验收指标”的完整故事，不要压成分号短语
+- 主表列宽参考：`190,520,280,220,420`（方向 / 背景与问题 / 小米现状 / 行业情况 / 关键工作）
+- `header-row="true"` 表头居中；结构严格 `lark-table > lark-tr > lark-td`，不能嵌套，不要和标准 `| --- |` 表格混用
+- 写完用 `doc_list_blocks` 检查 `table.property.column_width`（列宽）与 `callout.background_color`（底色）是否生效；检查单元格子块是否出现 paragraph/ordered/bullet
+
+#### 4. 标准 Markdown 表格必须写分隔行
+
+```markdown
+| A | B |
+|---|---|
+| 1 | 2 |
+```
+
+漏掉 `|---|---|` 时，整张表会被当普通段落输出，正文出现字面 `| A | B |` 字符串。
+
+#### 5. 查扩展语法：直接看 MCP 源码
+
+不确定飞书 markdown 扩展写法时，查本机 npx 缓存：
+
+```bash
+grep -RIn "callout\|column_width" ~/.npm/_npx/*/node_modules/@mi/feishu-mcp-pro/dist/src/
+# index.js 顶部有完整 syntax 说明；color-maps.js 有颜色枚举
+```
 
 ### 飞书 MCP 写文档自检清单
 
 `doc_write` / `doc_append` 大段 markdown 之前过一遍：
 
-- [ ] 表格单元格是不是纯文本/数字/emoji？没有 `**` / `<text>` / `<callout>`？
+- [ ] 顶部有没有一句话总结？是否按用户已有规划文档的结构（如：方向一览表 → 目标架构 → 三年节奏 → 开放问题）？不能只堆文字
+- [ ] 是否分段换行？有没有大段纯文本？重点是否蓝字加粗、问题是否红字加粗、强调是否加粗？
+- [ ] callout 是否显式写了 `background-color`？
+- [ ] 标准 Markdown 表格是否写了 `|---|---|` 分隔行？单元格是否纯文本/数字/emoji（没有 `**` / `<text>` / `<br/>`）？
+- [ ] 需要列宽或单元格内换行时，是否改用 `lark-table` + `column-widths`？
 - [ ] 标题没有 `{color="..."}` / `{align="..."}` 属性？
 - [ ] 图片是 `file:////` 四斜线 + 用 `doc_append`（不是 `doc_update`）？
 - [ ] 黄底高亮**没**写在 markdown 里？（需要的话先写纯文本，事后用 `doc_update_color_text` 加 `[bg:yellow]X[/bg:yellow]`）
