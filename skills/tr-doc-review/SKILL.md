@@ -1,12 +1,12 @@
 ---
 name: tr-doc-review
 description: |
-  审核飞书 TR / 技术评审 / 技术串讲文档（mi.feishu.cn/docx/* 或 /wiki/*）。固定三步：
+  审核飞书 TR / 技术评审 / 技术串讲文档（飞书 docx / wiki 链接）。固定三步：
   ① 检查文档前方是否有「业务 SE 审核结论」（截图或文字均可，"SE XX 已确认上会"也算）；
   ② 检查第一章/第二章的「结论」或「评审结论」是否填了真实内容（非模板默认提示文字、非 xxx 占位、非整列空白）；
   ③ 检查通过/不通过都要把审核结果推送到议题审核机器人 webhook。
   评论永远不艾特用户。机器人推送用 text 格式 + emoji 分块（post 富文本会被飞书拒绝）。
-  TRIGGER：用户说"审核这份 TR 文档 / review 这个评审文档 / 检查这篇技术方案 / 这文档能上会吗 / 帮我看下这个 TR4 文档"，或贴一个 mi.feishu.cn 文档链接说"看一下"。
+  TRIGGER：用户说"审核这份 TR 文档 / review 这个评审文档 / 检查这篇技术方案 / 这文档能上会吗 / 帮我看下这个 TR4 文档"，或贴一个飞书文档链接说"看一下"。
 inclusion: manual
 ---
 
@@ -29,7 +29,7 @@ inclusion: manual
 
 ```
 拿到文档链接 → doc_fetch outline → doc_fetch full（看第一/二章 + 详细设计）→
-  ├─ [格式层] 缺 SE 审核结论 / "结论："是默认提示 / TMG 未闭环
+  ├─ [格式层] 缺 SE 审核结论 / "结论："是默认提示 / 相关评审未闭环
   │     → 飞书评论 + 机器人「核心风险点」 + 对话回报
   ├─ [技术层] 选型未锁 / 协议不一致 / 生命周期缺口 / 降级缺失
   │     → 机器人「核心风险点」 + 对话回报（不进评论）
@@ -72,8 +72,8 @@ inclusion: manual
 
 缺失 → 评论建议补三块：
 1. **技术可行性结论**：核心方案是否已 demo 验证 / 关键守卫与防抖是否覆盖冷启场景 / 联调是否已通过；
-2. **主要风险点**：基于文档实际内容列具体的（不是泛泛的"技术风险可控"），如：自定义权限要客户端同步发版、Phone/Fold 路由分支机型覆盖、隐私 IMEI 读取合规结论、综合合规/图形 TMG 选"无需评审"的合理性等；
-3. **计划/依赖风险**：联调方排期、TMG 是否闭环、合规评审结论。
+2. **主要风险点**：基于文档实际内容列具体的（不是泛泛的"技术风险可控"），如：自定义权限需同步发版、多形态路由分支机型覆盖、敏感权限读取的合规结论、合规评审范围选择"无需评审"的合理性等；
+3. **计划/依赖风险**：联调方排期、相关评审是否闭环、合规评审结论。
 
 ### 步骤二·补：技术评审视角（**进对话 + 进机器人推送，但不进文档评论**）
 
@@ -88,7 +88,7 @@ inclusion: manual
 | **稳定性** | 进程崩溃面（AIDL 跨进程异常未捕获、Service unbind 时机、长持 Binder 引用泄漏、动画 INFINITE 不释放）；OTA / 重启 / 升级链路的故障树是否覆盖；ANR 风险点（主线程 IO、ContentProvider 调用、TTS 同步播报） |
 | **技术体验 / 性能** | 启动时延 / 首帧时延 / 操作响应时延的具体指标（不能写"xx ms" 占位）；动画掉帧（GLSurface / PAG / Lottie 在低端机的 fps）；ASR 识别延迟 / TTS 首音延迟；内存占用（视频/PAG/模型驻留）；功耗峰值（持续录音、GPU 渲染、传感器轮询） |
 | **易用性** | 操作步骤是否最短（绕弯入口）；空状态 / 加载中 / 失败状态是否有 UI；出错时用户能否自助恢复（重试入口、清除缓存）；可发现性（卡片入口是否在用户能想到的位置）；权限申请时机是否合理（首次进入 vs 真正需要时） |
-| **兼容性** | 机型覆盖（Phone / Pad / Fold / Flip / Lite）；Android 版本下界；私有 native 库（如 `libpag.hyperos.so`、`libxxx_mtk.so`）的非 HyperOS / 非 MTK 机型降级；多语言（is_rtl 反转、字符串长度溢出）；深色 / 浅色模式；不同 DPI / 分辨率；省电模式 / 老人模式 / 极简模式下的行为；三方应用兼容（如果是框架层改动） |
+| **兼容性** | 机型覆盖（Phone / Pad / Fold / Flip / Lite）；Android 版本下界；私有 native 库（如带平台后缀的 `.so`）在非目标平台 / 非目标芯片机型上的降级；多语言（is_rtl 反转、字符串长度溢出）；深色 / 浅色模式；不同 DPI / 分辨率；省电模式 / 老人模式 / 极简模式下的行为；三方应用兼容（如果是框架层改动） |
 
 四个维度找不到对应章节本身就是问题——技术体验没指标 / 易用性没设计 / 兼容性没机型表，都要列入风险。
 
@@ -115,20 +115,20 @@ inclusion: manual
 
 **降级层**
 - 网络不通时的 fallback
-- 依赖 Service / 包不存在或版本不匹配（如 `com.aios.osbot` 没装）
+- 依赖 Service / 包不存在或版本不匹配
 - 大模型 / 第三方算法的配额、限流、计费
-- 私有 native 库（如 `libpag.hyperos.so`）的非 HyperOS 机型覆盖
+- 私有 native 库在非目标平台的机型覆盖
 
 **性能层**
 - 动画 `duration` 与文档描述的"周期"换算是否一致（REVERSE 模式下周期 = 2×duration）
 - GLSurfaceView / SurfaceView 是否被放进可滚动容器（z-order 问题）
-- 大资源（视频、PAG、mtz）体积是否触及分区配额
+- 大资源（视频、动画、主题资源）体积是否触及分区配额
 - 视频编码格式是否所有目标机型都能硬解（HEVC 在低端机是软解）
 
 **合规 / 隐私层**
 - 涉及 AI / 语音输入 / 图片生成 → 触发综合合规 + 隐私 PIA
 - 用户数据本地落盘策略、保留时长、删除入口
-- ASR 录音、TTS 用户语音是否上传到第三方（火山 / mimo），需要数据出境合规
+- ASR 录音、TTS 用户语音是否上传到第三方，需要数据出境合规
 
 **测试层**
 - 魔术数字（sensor type 等）硬编码 + 注释为"待定" = 自动化测试覆盖会跳
@@ -152,7 +152,7 @@ inclusion: manual
 
 ### 步骤三：推送审核结果到议题审核机器人
 
-**Webhook**: `https://open.feishu.cn/open-apis/bot/v2/hook/948ba7cb-2b5c-4ef5-a949-bb4a6b27e2f5`
+**Webhook**: `https://open.feishu.cn/open-apis/bot/v2/hook/<webhook-token>`
 
 **格式（必读）**：
 
@@ -165,7 +165,7 @@ inclusion: manual
 ## 2. 推送模板（text 格式 / 直接复用）
 
 ```bash
-curl -s -X POST 'https://open.feishu.cn/open-apis/bot/v2/hook/948ba7cb-2b5c-4ef5-a949-bb4a6b27e2f5' \
+curl -s -X POST 'https://open.feishu.cn/open-apis/bot/v2/hook/<webhook-token>' \
   -H 'Content-Type: application/json' \
   -d '{
     "msg_type": "text",
@@ -179,9 +179,9 @@ curl -s -X POST 'https://open.feishu.cn/open-apis/bot/v2/hook/948ba7cb-2b5c-4ef5
 
 **字段写作要点**：
 
-- **议题标题**：直接用文档 title（含【C09】/【p88&p12】等编号），附 mi.feishu.cn 原始链接
+- **议题标题**：直接用文档 title（含项目编号），附原始文档链接
 - **核心内容**（≤100 字）：1 句话讲清"做什么 + 怎么做"。例：
-  > 在线铃声入口改版。覆盖「设置-声音与振动 / 时钟 / 联系人」三处入口的落地页与交互改造，含 Phone/Fold 路由改造、专题 Tab 列表、铃声卡片重构，并扩展服务端三个新接口。
+  > 某功能入口改版。覆盖三处入口的落地页与交互改造，含多形态路由改造、专题 Tab 列表、卡片重构，并扩展服务端三个新接口。
 - **核心风险点**：分点 3-5 条。SE 结论缺失 / 模板默认提示 / 跨模块联调 / 合规未评审 都算
 - **审核结论**（≤100 字）：通过 / 带风险通过 / 待补材料 三选一，并给出"补什么后可上会"的明确指令
 
@@ -204,7 +204,7 @@ mcp__feishu-mcp-pro__comment_add(
 2) 第二章"项目概况 → 结论："仍是模板默认提示文字（"包括不限于：技术可行性..." + 两条示例），没有针对本项目填写真实结论。建议补：
    - 技术可行性结论（<具体到本项目的关键链路>）；
    - 主要风险点（<具体到本项目的依赖、机型、合规>）；
-   - 计划/依赖风险（<联调排期 / TMG 闭环>）。
+   - 计划/依赖风险（<联调排期 / 相关评审闭环>）。
 """
 )
 ```
@@ -220,8 +220,8 @@ mcp__feishu-mcp-pro__comment_add(
 
 | 链接形式 | 处理 |
 |---|---|
-| `mi.feishu.cn/docx/<token>` | 直接用 token 调 `doc_fetch(document_id=<token>)` |
-| `mi.feishu.cn/wiki/<token>` | 先 `wiki_get_node(token=<token>)` 拿 `obj_token`，再 `doc_fetch(document_id=<obj_token>)` |
+| 飞书 docx 链接 `<host>/docx/<token>` | 直接用 token 调 `doc_fetch(document_id=<token>)` |
+| 飞书 wiki 链接 `<host>/wiki/<token>` | 先 `wiki_get_node(token=<token>)` 拿 `obj_token`，再 `doc_fetch(document_id=<obj_token>)` |
 
 ### 4.2 看文档结构（省 token）
 
@@ -269,7 +269,7 @@ MCP 工具集只有 `comment_add` 和 `comment_list`，没有 delete。**评论�
 
 ## 6. 实战来源
 
-- 2026-05-15：批量审核 TR4 文档（信息传递补充方案 / 录音机麦克风占用 / 游戏防误触 / C09 在线铃声）
+- 批量审核多份 TR4 文档（多个业务方向）
 - 用户反复修正：先要求评论补总结 → 再要求不艾特 → 再要求加 SE 结论检查 → 再纠正 SE 结论可以是文字
 - webhook 推送：`post` 富文本失败一次（19002），`text` 格式一次成功
-- 配套 memory: `feedback_doc_review_workflow`（`/Users/xiamin/.claude/projects/-Users-xiamin-Code-AISkill/memory/`）
+- 配套 memory: `feedback_doc_review_workflow`（项目 memory 目录）
